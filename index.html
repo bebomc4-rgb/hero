@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HERO STORE</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #0b0b10; color: #fff; font-family: Tahoma, Arial, sans-serif; text-align: center;
+  background-image: radial-gradient(circle at 50% 0%, #1b1130 0%, #0b0b10 60%); min-height: 100vh; }
+.container { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px; }
+#logo { width: 230px; max-width: 70%; }
+.dev { font-size: 17px; color: #c9a8ff; margin: 2px 0; }
+.addr { font-size: 20px; color: #d9d4e8; margin: 0 0 6px; }
+.row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 14px 0 22px; }
+.chip { display: inline-block; padding: 9px 22px; border-radius: 8px; text-decoration: none; font-size: 18px; font-weight: bold; }
+.map { background: #7a35e0; color: #fff; }
+.gold { background: #ffb703; color: #3a2600; }
+h2 { font-size: 24px; color: #b98bff; margin: 24px 0 14px; font-weight: bold; }
+.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.item { background: linear-gradient(180deg, #1a1430 0%, #120e22 100%); border: 1px solid #3a2a63;
+  border-radius: 14px; padding: 20px 14px; text-decoration: none; color: #fff; }
+.item:active { transform: scale(.97); }
+.item .t { font-size: 22px; font-weight: bold; color: #c9a8ff; }
+.item .d { font-size: 15px; color: #b3aac6; margin-top: 6px; }
+.note { font-size: 14px; color: #8f87a3; margin-top: 26px; line-height: 1.7; }
+.foot { font-size: 14px; color: #6f6880; margin-top: 18px; }
+@media (max-width: 520px) { .menu { grid-template-columns: 1fr; } .addr { font-size: 18px; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <img id="logo" alt="HERO STORE" src="logo.jpg">
+
+  <p class="dev">للتواصل مع المطوّر: <span dir="ltr">0983492111</span></p>
+  <p class="addr">دمشق - البحصة - مدخل البرج الذهبي</p>
+
+  <div class="row">
+    <a class="chip map" href="https://maps.google.com/?q=%D8%A7%D9%84%D8%A8%D8%B1%D8%AC+%D8%A7%D9%84%D8%B0%D9%87%D8%A8%D9%8A+%D8%AF%D9%85%D8%B4%D9%82" target="_blank" rel="noopener">الموقع على الخريطة</a>
+    <a class="chip gold" href="https://github.com/GoldHEN/GoldHEN/releases" target="_blank" rel="noopener">تحميل GoldHEN</a>
+  </div>
+
+  <h2>اختر إصدار جهازك</h2>
+
+  <div class="menu">
+    <a class="item" href="exploits/9.00/index.html"><div class="t">FW 9.00</div><div class="d">GoldHEN</div></a>
+    <a class="item" href="exploits/11.00/index.html"><div class="t">FW 11.00</div><div class="d">GoldHEN</div></a>
+    <a class="item" href="exploits/12.02/index.html"><div class="t">FW 12.02</div><div class="d">GoldHEN</div></a>
+    <a class="item" href="exploits/latest/index.html"><div class="t">أحدث إصدار</div><div class="d">GoldHEN</div></a>
+  </div>
+
+  <p class="note">اختر إصدار جهازك بالضبط من الإعدادات ← النظام ← معلومات الجهاز.<br>اختيار إصدار غير مطابق ممكن يفشل أو يسبب مشاكل.</p>
+
+  <p class="foot">HERO STORE</p>
+
+</div>
+</body>
+</html>
