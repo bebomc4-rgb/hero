@@ -17,16 +17,25 @@ body { background: #0b0b10; color: #fff; font-family: Tahoma, Arial, sans-serif;
 .chip { display: inline-block; padding: 9px 22px; border-radius: 8px; text-decoration: none; font-size: 18px; font-weight: bold; }
 .map { background: #7a35e0; color: #fff; }
 .gold { background: #ffb703; color: #3a2600; }
+.wa { background: #22c35e; color: #fff; }
 h2 { font-size: 24px; color: #b98bff; margin: 24px 0 14px; font-weight: bold; }
-.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.item { background: linear-gradient(180deg, #1a1430 0%, #120e22 100%); border: 1px solid #3a2a63;
-  border-radius: 14px; padding: 20px 14px; text-decoration: none; color: #fff; }
-.item:active { transform: scale(.97); }
-.item .t { font-size: 22px; font-weight: bold; color: #c9a8ff; }
-.item .d { font-size: 15px; color: #b3aac6; margin-top: 6px; }
-.note { font-size: 14px; color: #8f87a3; margin-top: 26px; line-height: 1.7; }
+.fw { background: linear-gradient(180deg, #1a1430 0%, #120e22 100%); border: 1px solid #3a2a63;
+  border-radius: 14px; padding: 22px 16px; margin: 0 auto; max-width: 520px; }
+.fw .lead { font-size: 17px; color: #b3aac6; margin: 0 0 10px; }
+.fw .ver { font-size: 34px; font-weight: bold; color: #fff; margin: 4px 0 2px; direction: ltr; }
+.fw .state { font-size: 20px; font-weight: bold; margin: 8px 0 14px; }
+.ok { color: #46d882; }
+.no { color: #ffb4b4; }
+.fw .cta { display: inline-block; padding: 11px 26px; border-radius: 9px; background: #22c35e; color: #fff;
+  text-decoration: none; font-size: 18px; font-weight: bold; }
+.hide { display: none; }
+.sup { margin-top: 30px; }
+.sup h3 { font-size: 19px; color: #c9a8ff; margin: 0 0 10px; }
+.vers { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 560px; margin: 0 auto; }
+.vers span { background: #171130; border: 1px solid #3a2a63; border-radius: 8px; padding: 7px 13px;
+  font-size: 15px; color: #d9d4e8; direction: ltr; }
+.note { font-size: 14px; color: #8f87a3; margin-top: 20px; line-height: 1.7; }
 .foot { font-size: 14px; color: #6f6880; margin-top: 18px; }
-@media (max-width: 520px) { .menu { grid-template-columns: 1fr; } .addr { font-size: 18px; } }
 </style>
 </head>
 <body>
@@ -39,22 +48,70 @@ h2 { font-size: 24px; color: #b98bff; margin: 24px 0 14px; font-weight: bold; }
 
   <div class="row">
     <a class="chip map" href="https://maps.google.com/?q=%D8%A7%D9%84%D8%A8%D8%B1%D8%AC+%D8%A7%D9%84%D8%B0%D9%87%D8%A8%D9%8A+%D8%AF%D9%85%D8%B4%D9%82" target="_blank" rel="noopener">الموقع على الخريطة</a>
-    <a class="chip gold" href="https://github.com/GoldHEN/GoldHEN/releases" target="_blank" rel="noopener">تحميل GoldHEN</a>
+    <a class="chip wa" href="https://wa.me/963983492111" target="_blank" rel="noopener">واتساب</a>
   </div>
 
-  <h2>اختر إصدار جهازك</h2>
+  <h2>إصدار جهازك</h2>
 
-  <div class="menu">
-    <a class="item" href="exploits/9.00/index.html"><div class="t">FW 9.00</div><div class="d">GoldHEN</div></a>
-    <a class="item" href="exploits/11.00/index.html"><div class="t">FW 11.00</div><div class="d">GoldHEN</div></a>
-    <a class="item" href="exploits/12.02/index.html"><div class="t">FW 12.02</div><div class="d">GoldHEN</div></a>
-    <a class="item" href="exploits/latest/index.html"><div class="t">أحدث إصدار</div><div class="d">GoldHEN</div></a>
+  <div class="fw">
+    <div id="fwDetected" class="hide">
+      <p class="lead">جهازك PlayStation 4 — إصدار النظام</p>
+      <p class="ver" id="fwVer">—</p>
+      <p class="state" id="fwState">—</p>
+      <a class="cta" id="fwCta" href="https://wa.me/963983492111" target="_blank" rel="noopener">احكي معنا على واتساب</a>
+    </div>
+    <div id="fwUnknown">
+      <p class="lead">افتح هالصفحة من <b>متصفح جهاز PlayStation 4</b> لنعرف إصدارك تلقائياً.<br>أو احكي معنا وقلنا إصدارك.</p>
+      <a class="cta" href="https://wa.me/963983492111" target="_blank" rel="noopener">احكي معنا على واتساب</a>
+    </div>
   </div>
 
-  <p class="note">اختر إصدار جهازك بالضبط من الإعدادات ← النظام ← معلومات الجهاز.<br>اختيار إصدار غير مطابق ممكن يفشل أو يسبب مشاكل.</p>
+  <div class="sup">
+    <h3>الإصدارات المدعومة (GoldHEN)</h3>
+    <div class="vers">
+      <span>5.05 – 5.07</span>
+      <span>6.00 – 6.72</span>
+      <span>7.00 – 8.52</span>
+      <span>9.00 – 9.60</span>
+      <span>10.00 – 11.02</span>
+      <span>11.50 – 12.02</span>
+      <span>12.50 – 13.52</span>
+      <span>14.00 – 14.04</span>
+    </div>
+    <p class="note">إصدار 14.05 وما فوق لسا ما إلو تهكير — لا تحدّث جهازك وتواصل معنا.<br>
+    لتحميل GoldHEN الرسمي: <a class="chip gold" style="font-size:15px;padding:6px 16px;margin-top:8px" href="https://github.com/GoldHEN/GoldHEN/releases" target="_blank" rel="noopener">صفحة GoldHEN</a></p>
+  </div>
 
   <p class="foot">HERO STORE</p>
 
 </div>
+
+<script>
+(function () {
+  var m = navigator.userAgent.match(/PlayStation 4[ /]+(\d+(?:\.\d+)?)/i);
+  if (!m) return;
+  var ver = m[1];
+  var num = parseFloat(ver);
+  var det = document.getElementById('fwDetected');
+  var unk = document.getElementById('fwUnknown');
+  document.getElementById('fwVer').textContent = ver;
+  var st = document.getElementById('fwState');
+  var cta = document.getElementById('fwCta');
+  var supported = num >= 5.05 && num <= 14.04;
+  if (supported) {
+    st.textContent = '✅ هالإصدار مدعوم';
+    st.className = 'state ok';
+    cta.textContent = 'احكي معنا نركبلك GoldHEN';
+    cta.href = 'https://wa.me/963983492111?text=' + encodeURIComponent('مرحبا، جهازي PlayStation 4 إصدار ' + ver + ' وبدي ركّب GoldHEN');
+  } else {
+    st.textContent = '⚠️ إصدار ' + ver + ' لسا ما مدعوم — لا تحدّث جهازك';
+    st.className = 'state no';
+    cta.textContent = 'احكي معنا لنتأكد';
+    cta.href = 'https://wa.me/963983492111?text=' + encodeURIComponent('مرحبا، جهازي PlayStation 4 إصدار ' + ver);
+  }
+  unk.className = 'hide';
+  det.className = '';
+})();
+</script>
 </body>
 </html>
