@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
 <title>HERO STORE</title>
 <style>
 * { box-sizing: border-box; }
@@ -47,9 +46,7 @@ h2 { font-size: 24px; color: #b98bff; margin: 24px 0 14px; font-weight: bold; }
 #g2 .second { background: #2a2147; }
 #g2 input:focus, #g2 button:focus, #g2 .btn:focus { outline: 3px solid #c9a8ff; }
 #err { color: #ffb4b4; font-size: 16px; min-height: 24px; margin: 10px 0 0; }
-#frame { display: block; width: 100%; height: 70vh; min-height: 420px; border: 1px solid #3a2a63;
-  border-radius: 14px; background: #fff; }
-#bar { margin-top: 12px; }
+#err.ok { color: #46d882; }
 </style>
 </head>
 <body>
@@ -69,18 +66,11 @@ h2 { font-size: 24px; color: #b98bff; margin: 24px 0 14px; font-weight: bold; }
       <form id="form" novalidate>
         <label for="link">اكتب الرابط هون</label>
         <input id="link" type="url" placeholder="https://" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <button type="submit">حفظ وفتح</button>
-        <p id="err" role="alert"></p>
+        <button type="submit">حفظ</button>
+        <button id="clear" class="second hide" type="button">مسح الرابط</button>
+        <p id="err" role="status"></p>
       </form>
       <p class="note" style="margin:0">الرابط بينحفظ على هالجهاز بس.</p>
-    </div>
-    <div id="view" class="hide">
-      <div id="holder"></div>
-      <div id="bar">
-        <a id="direct" class="btn" target="_blank" rel="noopener noreferrer">فتح لحاله</a>
-        <button id="edit" class="second" type="button">تغيير</button>
-        <button id="clear" class="second" type="button">مسح الرابط</button>
-      </div>
     </div>
   </div>
 
@@ -138,55 +128,29 @@ h2 { font-size: 24px; color: #b98bff; margin: 24px 0 14px; font-weight: bold; }
   det.className = '';
 })();
 </script>
+<script src="window.js"></script>
 <script>
 (function () {
-  var KEY = 'g2all_link';
   function $(id) { return document.getElementById(id); }
-  function load() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
-  function save(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} }
-
-  // http/https only; a link typed without a scheme gets https
-  function clean(v) {
-    v = v.replace(/^\s+|\s+$/g, '');
-    if (v && !/^[a-z][a-z0-9+.\-]*:\/\//i.test(v)) v = 'https://' + v;
-    return /^https?:\/\/[^\s\/?#]+\.[^\s]+$/i.test(v) ? v : '';
+  function say(text, ok) { $('err').textContent = text; $('err').className = ok ? 'ok' : ''; }
+  function refresh() {
+    var v = G2.load();
+    $('link').value = v;
+    $('clear').className = v ? 'second' : 'second hide';
   }
-  function dropFrame() { var f = $('frame'); if (f) f.parentNode.removeChild(f); }
-
-  function show(link) {
-    dropFrame();
-    var f = document.createElement('iframe');
-    f.id = 'frame';
-    f.title = 'الصفحة المعروضة';
-    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
-    f.setAttribute('allowfullscreen', '');
-    f.src = link;
-    $('holder').appendChild(f);
-    $('direct').href = link;
-    $('setup').className = 'hide';
-    $('view').className = '';
-  }
-  function setup(value) {
-    dropFrame();
-    $('direct').removeAttribute('href');
-    $('link').value = value;
-    $('err').textContent = '';
-    $('view').className = 'hide';
-    $('setup').className = 'fw';
-  }
-
   $('form').onsubmit = function (e) {
     e.preventDefault();
-    var link = clean($('link').value);
-    if (!link) { $('err').textContent = 'الرابط مو صحيح، تأكد منه.'; return; }
-    save(link);
-    show(link);
+    var link = G2.clean($('link').value);
+    if (!link) { say('الرابط مو صحيح، تأكد منه.'); return; }
+    if (!G2.save(link)) { say('المتصفح ما سمح بالحفظ. جرب من غير الوضع الخفي.'); G2.open(link); return; }
+    // Ask the browser not to clear the saved link by itself
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    refresh();
+    say('✅ انحفظ', true);
+    G2.open(link);
   };
-  $('edit').onclick = function () { setup(load()); };
-  $('clear').onclick = function () { save(''); setup(''); };
-
-  var saved = clean(load());
-  if (saved) show(saved);
+  $('clear').onclick = function () { G2.save(''); G2.close(); refresh(); say('انمسح الرابط', true); };
+  refresh();
 })();
 </script>
 </body>
