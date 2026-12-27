@@ -55,7 +55,7 @@
       { message: 'Control panel: update ' + path, content: b64, sha, branch: 'main' }) });
   }
   function why(e) {
-    if (e.status === 401) return 'المفتاح غلط أو خلصت مدتو.';
+    if (e.status === 401) return 'GitHub رفض المفتاح: يا إما محذوف أو خلصت مدتو. اعمل واحد جديد.';
     if (e.status === 403 || e.status === 404) return 'المفتاح ما معو صلاحية على الريبو hero (Contents: Read and write).';
     if (e.status === 409) return 'صار تعديل تاني بنفس الوقت، اكبس حفظ مرة تانية.';
     return 'ما زبط الاتصال، جرّب مرة تانية.';
@@ -156,7 +156,11 @@
   $('save').onclick = save;
   $('login').onsubmit = async e => {
     e.preventDefault();
-    const t = $('key').value.trim(); if (!t) return;
+    // Drop spaces, line breaks and hidden characters that come along when copying
+    const raw = $('key').value.replace(/[^\x21-\x7e]/g, '');
+    const t = (raw.match(/github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9]+/) || [''])[0];
+    if (!t) { $('loginMsg').textContent = 'هاد مو المفتاح. المفتاح بيبلش بـ github_pat_ وبيطلع بعد ما تكبس Generate token.'; return; }
+    if (/^github_pat_/.test(t) && t.length < 80) { $('loginMsg').textContent = 'المفتاح ناقص. انسخو كامل من زر النسخ يلي جنبو.'; return; }
     $('loginMsg').textContent = '...';
     try { await enter(t); try { localStorage.setItem(KEY, t); } catch (x) {} $('key').value = ''; }
     catch (x) { $('loginMsg').textContent = why(x); }
