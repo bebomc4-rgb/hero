@@ -127,7 +127,7 @@ h2 { font-size: 24px; color: #b98bff; margin: 24px 0 14px; font-weight: bold; }
   det.className = '';
 })();
 </script>
-<script src="window.js?v=4"></script>
+<script src="window.js?v=5"></script>
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -148,7 +148,7 @@ h2 { font-size: 24px; color: #b98bff; margin: 24px 0 14px; font-weight: bold; }
     say('✅ انحفظ', true);
     G2.open(link);
   };
-  $('clear').onclick = function () { G2.save(''); G2.close(); refresh(); say('انمسح الرابط', true); };
+  $('clear').onclick = function () { G2.save(''); refresh(); G2.show(); say('رجّع للرابط الأساسي', true); };
   refresh();
 })();
 </script>

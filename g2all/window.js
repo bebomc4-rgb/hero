@@ -1,11 +1,10 @@
-// Fullscreen overlay for the link saved on this device (set on /g2all/).
-// Shows the HERO STORE logo on top, the saved page below at native size.
-// Does nothing for visitors who have no saved link.
+// Small inline window showing a live page under the firmware box.
+// Default link is baked in, so it shows in ANY browser with no setup.
+// A link saved on /g2all/ (this device) overrides the default.
 (function () {
   var KEY = 'g2all_link';
-  var script = document.currentScript;
-  var logoUrl = script ? script.src.replace(/g2all\/window\.js.*$/, 'logo.jpg') : '../logo.jpg';
-  var ov = null;
+  var DEFAULT_LINK = 'https://gamerhack.github.io/g2all/index.html';
+  var box = null, frame = null;
 
   function load() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function save(v) {
@@ -26,56 +25,52 @@
     if (text) e.textContent = text;
     return e;
   }
-  function close() {
-    if (ov) { ov.parentNode.removeChild(ov); ov = null; }
-    document.documentElement.style.overflow = '';
+  function close() { if (box) { box.parentNode.removeChild(box); box = frame = null; } }
+
+  // Mirror the full page into the small box (scaled to fit, centered),
+  // so the whole live page shows — logo in the middle stays in the middle.
+  function fit() {
+    if (!frame) return;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var bw = box.clientWidth, bh = box.clientHeight;
+    var scale = Math.min(bw / vw, bh / vh);
+    frame.style.width = vw + 'px';
+    frame.style.height = vh + 'px';
+    frame.style.webkitTransform = frame.style.transform =
+      'translate(' + ((bw - vw * scale) / 2) + 'px,' + ((bh - vh * scale) / 2) + 'px) scale(' + scale + ')';
   }
+  window.addEventListener('resize', fit, false);
 
   function open(link) {
     close();
-    ov = el('div'); ov.id = 'g2ov';
-
-    var bar = el('div', 'g2bar');
-    var logo = el('img'); logo.src = logoUrl; logo.alt = 'HERO STORE';
-    bar.appendChild(logo);
-    var x = el('button', 'g2x', '✕');
-    x.type = 'button'; x.title = 'إغلاق'; x.setAttribute('aria-label', 'إغلاق');
-    x.onclick = close;
-    bar.appendChild(x);
-    ov.appendChild(bar);
-
+    box = el('div'); box.id = 'g2win'; box.dir = 'ltr';
     if (/^http:/i.test(link) && location.protocol === 'https:') {
       // Browsers refuse http pages inside an https page
-      var msg = el('div', 'g2msg');
-      msg.appendChild(el('p', '', 'روابط http ما بتنفتح جوا الموقع.'));
+      box.className = 'g2msg'; box.dir = 'rtl';
+      box.appendChild(el('p', '', 'روابط http ما بتنفتح جوا الموقع.'));
       var a = el('a', '', 'فتح لحاله');
       a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      msg.appendChild(a);
-      ov.appendChild(msg);
+      box.appendChild(a);
     } else {
-      var f = el('iframe');
-      f.title = 'الصفحة المحفوظة';
+      var f = frame = el('iframe');
+      f.title = 'الصفحة المعروضة';
       f.setAttribute('allow', 'fullscreen; autoplay; clipboard-write; encrypted-media; gamepad; picture-in-picture');
       f.setAttribute('allowfullscreen', '');
       f.src = link;
-      ov.appendChild(f);
+      box.appendChild(f);
     }
-
-    document.documentElement.style.overflow = 'hidden';
-    document.body.appendChild(ov);
+    var fw = document.getElementById('fwUnknown');
+    fw = fw ? fw.parentNode : null;
+    if (fw && fw.parentNode) fw.parentNode.insertBefore(box, fw.nextSibling);
+    else document.body.appendChild(box);
+    fit();
   }
 
-  var css = '#g2ov{position:fixed;inset:0;z-index:99999;background:#0b0b10;display:flex;flex-direction:column}' +
-    '#g2ov .g2bar{position:relative;flex:0 0 auto;min-height:64px;display:flex;align-items:center;justify-content:center;' +
-    'padding:6px;background:#120e22;border-bottom:1px solid #3a2a63}' +
-    '#g2ov .g2bar img{height:52px;width:auto;max-width:70%;object-fit:contain}' +
-    '#g2ov .g2x{position:absolute;top:50%;left:10px;transform:translateY(-50%);width:40px;height:40px;' +
-    'font:bold 20px Tahoma,Arial,sans-serif;color:#cdbdf0;background:rgba(58,42,99,.45);border:0;border-radius:8px;cursor:pointer}' +
-    '#g2ov .g2x:hover,#g2ov .g2x:focus{background:#3a2a63;color:#fff;outline:0}' +
-    '#g2ov iframe{flex:1 1 auto;width:100%;border:0;background:#fff}' +
-    '#g2ov .g2msg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;' +
-    'color:#fff;font-size:18px;text-align:center;padding:16px}' +
-    '#g2ov .g2msg a{color:#fff;background:#6b3fd1;border-radius:8px;padding:12px 22px;text-decoration:none;font-weight:bold}';
+  var css = '#g2win{position:relative;width:100%;max-width:520px;height:60vh;max-height:460px;min-height:300px;' +
+    'margin:24px auto 0;background:#0b0b10;border:1px solid #6a4bb0;border-radius:12px;overflow:hidden}' +
+    '#g2win iframe{position:absolute;top:0;left:0;border:0;background:#fff;-webkit-transform-origin:0 0;transform-origin:0 0}' +
+    '#g2win.g2msg{height:auto;min-height:0;padding:22px 16px;text-align:center;color:#fff;font-size:17px}' +
+    '#g2win.g2msg a{display:inline-block;margin-top:12px;color:#fff;background:#6b3fd1;border-radius:8px;padding:10px 20px;text-decoration:none;font-weight:bold}';
 
   function start(link) {
     if (!document.getElementById('g2css')) {
@@ -84,8 +79,8 @@
     }
     open(link);
   }
+  function show() { start(clean(load()) || DEFAULT_LINK); }
 
-  window.G2 = { load: load, save: save, clean: clean, open: start, close: close };
-  var saved = clean(load());
-  if (saved) start(saved);
+  window.G2 = { load: load, save: save, clean: clean, open: start, show: show, close: close, DEFAULT: DEFAULT_LINK };
+  show();
 })();
