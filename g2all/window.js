@@ -1,6 +1,7 @@
 // Small inline window showing a live page under the firmware box.
 // Default link is baked in, so it shows in ANY browser with no setup.
-// A link saved on /g2all/ (this device) overrides the default.
+// Small on phones, bigger on large screens (PS4 TV). The HERO logo
+// covers it; a "done" button opens a HERO-branded success screen.
 (function () {
   var KEY = 'g2all_link';
   var DEFAULT_LINK = 'https://gamerhack.github.io/g2all/index.html';
@@ -27,11 +28,9 @@
     return e;
   }
   function drop(n) { if (n && n.parentNode) n.parentNode.removeChild(n); }
-  function close() {
-    drop(box); drop(doneBtn); box = frame = doneBtn = null;
-  }
+  function close() { drop(box); drop(doneBtn); box = frame = doneBtn = null; }
 
-  // Mirror the full page into the small box (scaled to fit, centered)
+  // Mirror the full page into the box (scaled to fit, centered)
   function fit() {
     if (!frame) return;
     var vw = window.innerWidth, vh = window.innerHeight;
@@ -95,27 +94,33 @@
     fit();
   }
 
-  var css = '#g2win{position:relative;width:100%;max-width:520px;height:60vh;max-height:460px;min-height:300px;' +
-    'margin:24px auto 0;background:#0b0b10;border:1px solid #6a4bb0;border-radius:12px;overflow:hidden}' +
-    '#g2win iframe{position:absolute;top:0;left:0;border:0;background:#fff;-webkit-transform-origin:0 0;transform-origin:0 0}' +
+  var css = [
+    // small by default (phones): fits inside the page container
+    '#g2win{position:relative;width:100%;height:58vh;max-height:430px;min-height:260px;margin:24px auto 0;' +
+      'background:#0b0b10;border:1px solid #6a4bb0;border-radius:12px;overflow:hidden}',
+    '#g2win iframe{position:absolute;top:0;left:0;border:0;background:#fff;-webkit-transform-origin:0 0;transform-origin:0 0}',
     '#g2win .g2logo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b0b10;' +
-    'opacity:.99;pointer-events:none;z-index:2}' +
-    '#g2win.g2msg{height:auto;min-height:0;padding:22px 16px;text-align:center;color:#fff;font-size:17px}' +
-    '#g2win.g2msg a{display:inline-block;margin-top:12px;color:#fff;background:#6b3fd1;border-radius:8px;padding:10px 20px;text-decoration:none;font-weight:bold}' +
-    '.g2done{display:block;width:100%;max-width:520px;margin:12px auto 0;padding:14px;font:bold 18px Tahoma,Arial,sans-serif;' +
-    'color:#fff;background:linear-gradient(180deg,#7a4be0,#5a2fb0);border:1px solid #8a63d6;border-radius:12px;cursor:pointer}' +
-    '.g2done:hover,.g2done:focus{filter:brightness(1.12);outline:0}' +
+      'opacity:.99;pointer-events:none;z-index:2}',
+    '#g2win.g2msg{height:auto;min-height:0;padding:22px 16px;text-align:center;color:#fff;font-size:17px}',
+    '#g2win.g2msg a{display:inline-block;margin-top:12px;color:#fff;background:#6b3fd1;border-radius:8px;padding:10px 20px;text-decoration:none;font-weight:bold}',
+    '.g2done{display:block;width:100%;margin:12px auto 0;padding:14px;font:bold 18px Tahoma,Arial,sans-serif;' +
+      'color:#fff;background:linear-gradient(180deg,#7a4be0,#5a2fb0);border:1px solid #8a63d6;border-radius:12px;cursor:pointer}',
+    '.g2done:hover,.g2done:focus{filter:brightness(1.12);outline:0}',
+    // bigger on large screens (e.g. PS4 TV): break out of the container, centered on the viewport
+    '@media (min-width:800px){#g2win{height:min(74vh,660px);max-height:none}}',
+    // HERO-branded success screen
     '#g2ok{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;' +
-    'background:radial-gradient(circle at 50% 0%,#1b1130 0%,#0b0b10 60%)}' +
-    '#g2ok .g2ok-card{text-align:center;max-width:460px;width:100%}' +
-    '#g2ok .g2ok-logo{width:200px;max-width:66%;height:auto}' +
+      'background:radial-gradient(circle at 50% 0%,#1b1130 0%,#0b0b10 60%)}',
+    '#g2ok .g2ok-card{text-align:center;max-width:460px;width:100%}',
+    '#g2ok .g2ok-logo{width:200px;max-width:66%;height:auto}',
     '#g2ok .g2ok-check{width:84px;height:84px;line-height:84px;margin:14px auto 6px;border-radius:50%;' +
-    'background:#46d882;color:#07130b;font:bold 48px Tahoma,Arial,sans-serif;box-shadow:0 6px 24px rgba(70,216,130,.45)}' +
-    '#g2ok .g2ok-title{color:#fff;font-size:30px;margin:10px 0 4px}' +
-    '#g2ok .g2ok-store{color:#b98bff;font-size:20px;font-weight:bold;letter-spacing:1px;margin:8px 0 2px}' +
-    '#g2ok .g2ok-phone{color:#d9d4e8;font-size:22px;direction:ltr;margin:0 0 20px}' +
-    '#g2ok .g2ok-close{font:bold 17px Tahoma,Arial,sans-serif;color:#fff;background:#6b3fd1;border:0;border-radius:10px;padding:12px 42px;cursor:pointer}' +
-    '#g2ok .g2ok-close:hover,#g2ok .g2ok-close:focus{background:#7a4bd6;outline:0}';
+      'background:#46d882;color:#07130b;font:bold 48px Tahoma,Arial,sans-serif;box-shadow:0 6px 24px rgba(70,216,130,.45)}',
+    '#g2ok .g2ok-title{color:#fff;font-size:30px;margin:10px 0 4px}',
+    '#g2ok .g2ok-store{color:#b98bff;font-size:20px;font-weight:bold;letter-spacing:1px;margin:8px 0 2px}',
+    '#g2ok .g2ok-phone{color:#d9d4e8;font-size:22px;direction:ltr;margin:0 0 20px}',
+    '#g2ok .g2ok-close{font:bold 17px Tahoma,Arial,sans-serif;color:#fff;background:#6b3fd1;border:0;border-radius:10px;padding:12px 42px;cursor:pointer}',
+    '#g2ok .g2ok-close:hover,#g2ok .g2ok-close:focus{background:#7a4bd6;outline:0}'
+  ].join('');
 
   function start(link) {
     if (!document.getElementById('g2css')) {
