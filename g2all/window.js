@@ -7,7 +7,12 @@
   var DEFAULT_LINK = 'https://gamerhack.github.io/g2all/index.html';
   var script = document.currentScript;
   var logoUrl = script ? script.src.replace(/g2all\/window\.js.*$/, 'logo.jpg') : 'logo.jpg';
+  var base = script ? script.src.replace(/g2all\/window\.js.*$/, '') : '';
   var box = null, frame = null, doneBtn = null;
+  // Values from settings.json (edited in the control panel); anything missing keeps the default
+  var cfg = {};
+  function txt(k, d) { return typeof cfg[k] === 'string' && cfg[k] ? cfg[k] : d; }
+  function color(k) { return /^#[0-9a-f]{6}$/i.test(cfg[k] || '') ? cfg[k] : ''; }
 
   function load() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function save(v) {
@@ -51,9 +56,9 @@
     var lg = el('img', 'g2ok-logo'); lg.src = logoUrl; lg.alt = 'HERO STORE';
     c.appendChild(lg);
     c.appendChild(el('div', 'g2ok-check', '✓'));
-    c.appendChild(el('h2', 'g2ok-title', 'تم التهكير بنجاح'));
+    c.appendChild(el('h2', 'g2ok-title', txt('okTitle', 'تم التهكير بنجاح')));
     c.appendChild(el('p', 'g2ok-store', 'HERO STORE'));
-    c.appendChild(el('p', 'g2ok-phone', '0983492111'));
+    c.appendChild(el('p', 'g2ok-phone', txt('phone', '0983492111')));
     var b = el('button', 'g2ok-close', 'تمام'); b.type = 'button';
     b.onclick = function () { drop(o); };
     c.appendChild(b);
@@ -79,14 +84,16 @@
       box.appendChild(f);
       var mark = el('img', 'g2logo'); mark.src = logoUrl; mark.alt = '';
       mark.setAttribute('aria-hidden', 'true');
+      if (typeof cfg.logoClear === 'number') mark.style.opacity = 1 - Math.min(100, Math.max(0, cfg.logoClear)) / 100;
       box.appendChild(mark);
     }
     var fw = document.getElementById('fwUnknown');
     fw = fw ? fw.parentNode : null;
     if (fw && fw.parentNode) fw.parentNode.insertBefore(box, fw.nextSibling);
     else document.body.appendChild(box);
-    if (frame) {
-      doneBtn = el('button', 'g2done', 'تم التهكير ✅');
+    if (frame && cfg.doneShow !== false) {
+      doneBtn = el('button', 'g2done', txt('doneText', 'تم التهكير ✅'));
+      if (color('doneColor')) doneBtn.style.background = color('doneColor');
       doneBtn.type = 'button';
       doneBtn.onclick = success;
       box.parentNode.insertBefore(doneBtn, box.nextSibling);
@@ -129,8 +136,53 @@
     }
     open(link);
   }
-  function show() { start(clean(load()) || DEFAULT_LINK); }
+  function show() {
+    if (cfg.winShow === false) { close(); return; }
+    start(clean(load()) || clean(txt('winLink', '')) || DEFAULT_LINK);
+  }
+
+  function put(sel, text) { var e = document.querySelector(sel); if (e && text) e.textContent = text; }
+  // Fill the page from the settings
+  function apply() {
+    put('.addr', txt('address', ''));
+    put('.phone span', txt('phone', ''));
+    put('.sup .note', txt('note', ''));
+    var h = document.getElementById('hack');
+    if (h) {
+      h.textContent = txt('hackText', 'فعل الهاك');
+      if (color('hackColor')) h.style.background = color('hackColor');
+      if (cfg.hackShow === false) h.style.display = 'none';
+    }
+    var list = cfg.versions, box = document.querySelector('.vers');
+    if (!box || Object.prototype.toString.call(list) !== '[object Array]' || !list.length) return;
+    var m = navigator.userAgent.match(/PlayStation 4[ \/]+(\d+(?:\.\d+)?)/i), ok = false;
+    box.innerHTML = '';
+    for (var i = 0; i < list.length; i++) {
+      box.appendChild(el('span', '', String(list[i])));
+      var n = String(list[i]).match(/\d+(?:\.\d+)?/g);
+      if (m && n && +m[1] >= +n[0] && +m[1] <= +(n[1] || n[0])) ok = true;
+    }
+    if (m) {
+      var st = document.getElementById('fwState');
+      st.textContent = ok ? '✅ هالإصدار مدعوم' : '⚠️ إصدار ' + m[1] + ' لسا ما مدعوم — لا تحدّث جهازك';
+      st.className = ok ? 'state ok' : 'state no';
+    }
+  }
 
   window.G2 = { load: load, save: save, clean: clean, open: start, show: show, close: close, DEFAULT: DEFAULT_LINK };
-  show();
+
+  // Load the settings first; if that fails or is slow, carry on with the defaults
+  var done = false;
+  function go() { if (done) return; done = true; try { apply(); } catch (e) {} show(); }
+  try {
+    var x = new XMLHttpRequest();
+    x.open('GET', base + 'settings.json?t=' + new Date().getTime(), true);
+    x.onload = function () {
+      if (!done && x.status === 200) { try { cfg = JSON.parse(x.responseText) || {}; } catch (e) { cfg = {}; } }
+      go();
+    };
+    x.onerror = go;
+    x.send();
+    setTimeout(go, 4000);
+  } catch (e) { go(); }
 })();
