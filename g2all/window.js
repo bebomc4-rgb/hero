@@ -6,7 +6,7 @@
   var DEFAULT_LINK = 'https://gamerhack.github.io/g2all/index.html';
   var script = document.currentScript;
   var logoUrl = script ? script.src.replace(/g2all\/window\.js.*$/, 'logo.jpg') : 'logo.jpg';
-  var box = null, frame = null;
+  var box = null, frame = null, doneBtn = null;
 
   function load() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function save(v) {
@@ -15,7 +15,6 @@
       return load() === v;
     } catch (e) { return false; }
   }
-  // http/https only; a link typed without a scheme gets https
   function clean(v) {
     v = v.replace(/^\s+|\s+$/g, '');
     if (v && !/^[a-z][a-z0-9+.\-]*:\/\//i.test(v)) v = 'https://' + v;
@@ -24,13 +23,15 @@
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
-    if (text) e.textContent = text;
+    if (text != null) e.textContent = text;
     return e;
   }
-  function close() { if (box) { box.parentNode.removeChild(box); box = frame = null; } }
+  function drop(n) { if (n && n.parentNode) n.parentNode.removeChild(n); }
+  function close() {
+    drop(box); drop(doneBtn); box = frame = doneBtn = null;
+  }
 
-  // Mirror the full page into the small box (scaled to fit, centered),
-  // so the whole live page shows — logo in the middle stays in the middle.
+  // Mirror the full page into the small box (scaled to fit, centered)
   function fit() {
     if (!frame) return;
     var vw = window.innerWidth, vh = window.innerHeight;
@@ -43,11 +44,28 @@
   }
   window.addEventListener('resize', fit, false);
 
+  // HERO-branded success screen
+  function success() {
+    if (document.getElementById('g2ok')) return;
+    var o = el('div'); o.id = 'g2ok'; o.dir = 'rtl';
+    var c = el('div', 'g2ok-card');
+    var lg = el('img', 'g2ok-logo'); lg.src = logoUrl; lg.alt = 'HERO STORE';
+    c.appendChild(lg);
+    c.appendChild(el('div', 'g2ok-check', '✓'));
+    c.appendChild(el('h2', 'g2ok-title', 'تم التهكير بنجاح'));
+    c.appendChild(el('p', 'g2ok-store', 'HERO STORE'));
+    c.appendChild(el('p', 'g2ok-phone', '0983492111'));
+    var b = el('button', 'g2ok-close', 'تمام'); b.type = 'button';
+    b.onclick = function () { drop(o); };
+    c.appendChild(b);
+    o.appendChild(c);
+    document.body.appendChild(o);
+  }
+
   function open(link) {
     close();
     box = el('div'); box.id = 'g2win'; box.dir = 'ltr';
     if (/^http:/i.test(link) && location.protocol === 'https:') {
-      // Browsers refuse http pages inside an https page
       box.className = 'g2msg'; box.dir = 'rtl';
       box.appendChild(el('p', '', 'روابط http ما بتنفتح جوا الموقع.'));
       var a = el('a', '', 'فتح لحاله');
@@ -68,15 +86,36 @@
     fw = fw ? fw.parentNode : null;
     if (fw && fw.parentNode) fw.parentNode.insertBefore(box, fw.nextSibling);
     else document.body.appendChild(box);
+    if (frame) {
+      doneBtn = el('button', 'g2done', 'تم التهكير ✅');
+      doneBtn.type = 'button';
+      doneBtn.onclick = success;
+      box.parentNode.insertBefore(doneBtn, box.nextSibling);
+    }
     fit();
   }
 
   var css = '#g2win{position:relative;width:100%;max-width:520px;height:60vh;max-height:460px;min-height:300px;' +
     'margin:24px auto 0;background:#0b0b10;border:1px solid #6a4bb0;border-radius:12px;overflow:hidden}' +
     '#g2win iframe{position:absolute;top:0;left:0;border:0;background:#fff;-webkit-transform-origin:0 0;transform-origin:0 0}' +
-    '#g2win .g2logo{position:absolute;inset:0;margin:auto;width:94%;height:94%;object-fit:contain;opacity:.99;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 10px rgba(0,0,0,.7))}' +
+    '#g2win .g2logo{position:absolute;inset:0;margin:auto;width:94%;height:94%;object-fit:contain;opacity:.99;' +
+    'pointer-events:none;z-index:2;filter:drop-shadow(0 2px 10px rgba(0,0,0,.7))}' +
     '#g2win.g2msg{height:auto;min-height:0;padding:22px 16px;text-align:center;color:#fff;font-size:17px}' +
-    '#g2win.g2msg a{display:inline-block;margin-top:12px;color:#fff;background:#6b3fd1;border-radius:8px;padding:10px 20px;text-decoration:none;font-weight:bold}';
+    '#g2win.g2msg a{display:inline-block;margin-top:12px;color:#fff;background:#6b3fd1;border-radius:8px;padding:10px 20px;text-decoration:none;font-weight:bold}' +
+    '.g2done{display:block;width:100%;max-width:520px;margin:12px auto 0;padding:14px;font:bold 18px Tahoma,Arial,sans-serif;' +
+    'color:#fff;background:linear-gradient(180deg,#7a4be0,#5a2fb0);border:1px solid #8a63d6;border-radius:12px;cursor:pointer}' +
+    '.g2done:hover,.g2done:focus{filter:brightness(1.12);outline:0}' +
+    '#g2ok{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;' +
+    'background:radial-gradient(circle at 50% 0%,#1b1130 0%,#0b0b10 60%)}' +
+    '#g2ok .g2ok-card{text-align:center;max-width:460px;width:100%}' +
+    '#g2ok .g2ok-logo{width:200px;max-width:66%;height:auto}' +
+    '#g2ok .g2ok-check{width:84px;height:84px;line-height:84px;margin:14px auto 6px;border-radius:50%;' +
+    'background:#46d882;color:#07130b;font:bold 48px Tahoma,Arial,sans-serif;box-shadow:0 6px 24px rgba(70,216,130,.45)}' +
+    '#g2ok .g2ok-title{color:#fff;font-size:30px;margin:10px 0 4px}' +
+    '#g2ok .g2ok-store{color:#b98bff;font-size:20px;font-weight:bold;letter-spacing:1px;margin:8px 0 2px}' +
+    '#g2ok .g2ok-phone{color:#d9d4e8;font-size:22px;direction:ltr;margin:0 0 20px}' +
+    '#g2ok .g2ok-close{font:bold 17px Tahoma,Arial,sans-serif;color:#fff;background:#6b3fd1;border:0;border-radius:10px;padding:12px 42px;cursor:pointer}' +
+    '#g2ok .g2ok-close:hover,#g2ok .g2ok-close:focus{background:#7a4bd6;outline:0}';
 
   function start(link) {
     if (!document.getElementById('g2css')) {
