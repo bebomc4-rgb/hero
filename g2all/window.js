@@ -74,7 +74,7 @@
   var css = '#g2win{position:relative;width:100%;max-width:520px;height:60vh;max-height:460px;min-height:300px;' +
     'margin:24px auto 0;background:#0b0b10;border:1px solid #6a4bb0;border-radius:12px;overflow:hidden}' +
     '#g2win iframe{position:absolute;top:0;left:0;border:0;background:#fff;-webkit-transform-origin:0 0;transform-origin:0 0}' +
-    '#g2win .g2logo{position:absolute;inset:0;margin:auto;width:94%;height:94%;object-fit:contain;opacity:.01;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 10px rgba(0,0,0,.7))}' +
+    '#g2win .g2logo{position:absolute;inset:0;margin:auto;width:94%;height:94%;object-fit:contain;opacity:.99;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 10px rgba(0,0,0,.7))}' +
     '#g2win.g2msg{height:auto;min-height:0;padding:22px 16px;text-align:center;color:#fff;font-size:17px}' +
     '#g2win.g2msg a{display:inline-block;margin-top:12px;color:#fff;background:#6b3fd1;border-radius:8px;padding:10px 20px;text-decoration:none;font-weight:bold}';
 
