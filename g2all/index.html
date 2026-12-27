@@ -90,16 +90,15 @@ h2 { font-size: 24px; color: #b98bff; margin: 24px 0 14px; font-weight: bold; }
   <div class="sup">
     <h3>الإصدارات المدعومة (GoldHEN)</h3>
     <div class="vers">
-      <span>5.05 – 5.07</span>
-      <span>6.00 – 6.72</span>
+      <span>5.05</span>
       <span>7.00 – 8.52</span>
       <span>9.00 – 9.60</span>
       <span>10.00 – 11.02</span>
       <span>11.50 – 12.02</span>
       <span>12.50 – 13.52</span>
-      <span>14.00 – 14.04</span>
+      <span>14.00 – 14.02</span>
     </div>
-    <p class="note">إصدار 14.05 وما فوق لسا ما إلو تهكير — لا تحدّث جهازك وتواصل معنا.</p>
+    <p class="note">إصدار أعلى من 14.02 لسا ما إلو تهكير — لا تحدّث جهازك وتواصل معنا.</p>
   </div>
 
   <p class="foot">HERO STORE</p>
@@ -116,7 +115,7 @@ h2 { font-size: 24px; color: #b98bff; margin: 24px 0 14px; font-weight: bold; }
   var unk = document.getElementById('fwUnknown');
   document.getElementById('fwVer').textContent = ver;
   var st = document.getElementById('fwState');
-  var supported = num >= 5.05 && num <= 14.04;
+  var supported = ver === '5.05' || (num >= 7.00 && num <= 14.02);
   if (supported) {
     st.textContent = '✅ هالإصدار مدعوم';
     st.className = 'state ok';
