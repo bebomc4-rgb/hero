@@ -2,9 +2,7 @@
 // Does nothing for visitors who have no saved link.
 (function () {
   var KEY = 'g2all_link';
-  var script = document.currentScript;
-  var setupUrl = script ? script.src.replace(/window\.js.*$/, 'index.html') : 'index.html';
-  var box = null;
+  var box = null, frame = null;
 
   function load() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function save(v) {
@@ -25,98 +23,56 @@
     if (text) e.textContent = text;
     return e;
   }
-  function button(text, label, fn) {
-    var b = el('button', '', text);
-    b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
-    b.onclick = fn;
-    return b;
-  }
-  function close() { if (box) { box.parentNode.removeChild(box); box = null; } }
+  function close() { if (box) { box.parentNode.removeChild(box); box = frame = null; } }
   function openAlone(link) {
     window.open(link, '_blank', 'noopener,noreferrer,width=480,height=720');
   }
 
-  // Follow the mouse or finger until release
-  function track(handle, start) {
-    function begin(e) {
-      if (e.target.tagName === 'BUTTON' || (e.type === 'mousedown' && e.button)) return;
-      var p = e.touches ? e.touches[0] : e, x = p.clientX, y = p.clientY;
-      var move = start(), t = !!e.touches;
-      e.preventDefault();
-      box.classList.add('g2-moving');
-      function on(ev) {
-        var q = ev.touches ? ev.touches[0] : ev;
-        ev.preventDefault();
-        move(q.clientX - x, q.clientY - y);
-      }
-      function off() {
-        document.removeEventListener(t ? 'touchmove' : 'mousemove', on, false);
-        document.removeEventListener(t ? 'touchend' : 'mouseup', off, false);
-        document.removeEventListener('touchcancel', off, false);
-        if (box) box.classList.remove('g2-moving');
-      }
-      document.addEventListener(t ? 'touchmove' : 'mousemove', on, t ? { passive: false } : false);
-      document.addEventListener(t ? 'touchend' : 'mouseup', off, false);
-      document.addEventListener('touchcancel', off, false);
-    }
-    handle.addEventListener('mousedown', begin, false);
-    handle.addEventListener('touchstart', begin, { passive: false });
+  // Lay the page out at full-screen size, then shrink it to fit the box,
+  // so everything sits where it does when the link is opened on its own
+  function fit() {
+    if (!frame) return;
+    var w = box.clientWidth, sw = window.innerWidth, sh = window.innerHeight;
+    var h = Math.round(Math.max(300, Math.min(560, w * sh / sw)));
+    var scale = Math.min(1, w / Math.min(1280, sw));
+    box.style.height = h + 'px';
+    frame.style.width = w / scale + 'px';
+    frame.style.height = h / scale + 'px';
+    frame.style.webkitTransform = frame.style.transform = 'scale(' + scale + ')';
   }
+  window.addEventListener('resize', fit, false);
+
   function open(link) {
     close();
     box = el('div'); box.id = 'g2win'; box.dir = 'ltr';
-    var bar = el('div', 'g2-bar');
-    bar.appendChild(el('span', '', 'HERO STORE'));
-    bar.appendChild(button('✎', 'تغيير الرابط', function () { location.href = setupUrl; }));
-    bar.appendChild(button('↗', 'فتح لحاله', function () { openAlone(link); }));
-    bar.appendChild(button('–', 'تصغير', function () {
-      box.classList.remove('g2-max'); box.classList.toggle('g2-min');
-    }));
-    bar.appendChild(button('□', 'تكبير', function () {
-      box.classList.remove('g2-min'); box.classList.toggle('g2-max');
-    }));
-    bar.appendChild(button('✕', 'إغلاق', close));
-    box.appendChild(bar);
-
     if (/^http:/i.test(link) && location.protocol === 'https:') {
       // Browsers refuse http pages inside an https page
-      var msg = el('div', 'g2-body g2-msg');
+      var msg = el('div', 'g2-msg');
       msg.dir = 'rtl';
       msg.appendChild(el('p', '', 'روابط http ما بتنفتح جوا الموقع.'));
-      msg.appendChild(button('فتح لحاله', 'فتح لحاله', function () { openAlone(link); }));
+      var b = el('button', '', 'فتح لحاله');
+      b.type = 'button';
+      b.onclick = function () { openAlone(link); };
+      msg.appendChild(b);
       box.appendChild(msg);
     } else {
-      var f = el('iframe', 'g2-body');
+      var f = frame = el('iframe');
       f.title = 'الصفحة المحفوظة';
       f.setAttribute('allow', 'fullscreen; autoplay; clipboard-write; encrypted-media; gamepad; picture-in-picture');
       f.setAttribute('allowfullscreen', '');
       f.src = link;
       box.appendChild(f);
     }
-    var grip = el('div', 'g2-grip');
-    box.appendChild(grip);
     var fw = document.getElementById('fwUnknown').parentNode;
     fw.parentNode.insertBefore(box, fw.nextSibling);
 
-    track(grip, function () {
-      var h = box.offsetHeight;
-      return function (dx, dy) { box.style.height = Math.max(240, h + dy) + 'px'; };
-    });
+    fit();
   }
-  var css = '#g2win{position:relative;width:100%;max-width:520px;height:480px;margin:24px auto 0;' +
-    'background:#120e22;border:1px solid #6a4bb0;border-radius:12px;overflow:hidden;}' +
-    '#g2win .g2-bar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;padding:0 4px 0 12px;}' +
-    '#g2win .g2-bar span{flex:1;text-align:left;font-size:14px;font-weight:bold;color:#c9a8ff;white-space:nowrap;overflow:hidden}' +
-    '#g2win button{font:bold 17px Tahoma,Arial,sans-serif;color:#fff;background:transparent;border:0;border-radius:8px;width:40px;height:40px;padding:0;margin:0;cursor:pointer}' +
-    '#g2win button:hover,#g2win button:focus{background:#3a2a63;outline:0}' +
-    '#g2win .g2-body{position:absolute;top:44px;left:0;width:100%;height:calc(100% - 44px);border:0;background:#fff}' +
-    '#g2win .g2-msg{background:#0b0b10;color:#fff;padding:24px 16px;font-size:17px}' +
-    '#g2win .g2-msg button{width:auto;padding:0 20px;background:#6b3fd1}' +
-    '#g2win .g2-grip{position:absolute;right:0;bottom:0;width:26px;height:26px;cursor:ns-resize;touch-action:none;' +
-    'background:linear-gradient(135deg,transparent 50%,#6b3fd1 50%)}' +
-    '#g2win.g2-min{height:46px!important}#g2win.g2-min .g2-body,#g2win.g2-min .g2-grip,#g2win.g2-max .g2-grip{display:none}' +
-    '#g2win.g2-max{position:fixed;z-index:9999;top:0;left:0;margin:0;height:100%!important;max-width:none;border-radius:0}' +
-    '#g2win.g2-moving .g2-body{pointer-events:none}';
+
+  var css = '#g2win{position:relative;width:100%;margin:24px auto 0;background:#0b0b10;border:1px solid #6a4bb0;border-radius:12px;overflow:hidden}' +
+    '#g2win iframe{position:absolute;top:0;left:0;border:0;background:#fff;-webkit-transform-origin:0 0;transform-origin:0 0}' +
+    '#g2win .g2-msg{padding:24px 16px;font-size:17px}' +
+    '#g2win button{font:bold 17px Tahoma,Arial,sans-serif;color:#fff;background:#6b3fd1;border:0;border-radius:8px;padding:10px 20px;cursor:pointer}';
 
   function start(link) {
     if (!document.getElementById('g2css')) {
