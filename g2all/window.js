@@ -1,4 +1,4 @@
-// Floating window for the link saved on this device (set on /g2all/).
+// Window under the firmware box, for the link saved on this device (set on /g2all/).
 // Does nothing for visitors who have no saved link.
 (function () {
   var KEY = 'g2all_link';
@@ -62,13 +62,6 @@
     handle.addEventListener('mousedown', begin, false);
     handle.addEventListener('touchstart', begin, { passive: false });
   }
-  function place(left, top) {
-    var maxL = Math.max(0, window.innerWidth - box.offsetWidth);
-    var maxT = Math.max(0, window.innerHeight - box.offsetHeight);
-    box.style.left = Math.min(maxL, Math.max(0, left)) + 'px';
-    box.style.top = Math.min(maxT, Math.max(0, top)) + 'px';
-  }
-
   function open(link) {
     close();
     box = el('div'); box.id = 'g2win'; box.dir = 'ltr';
@@ -78,7 +71,6 @@
     bar.appendChild(button('↗', 'فتح لحاله', function () { openAlone(link); }));
     bar.appendChild(button('–', 'تصغير', function () {
       box.classList.remove('g2-max'); box.classList.toggle('g2-min');
-      place(box.offsetLeft, box.offsetTop);
     }));
     bar.appendChild(button('□', 'تكبير', function () {
       box.classList.remove('g2-min'); box.classList.toggle('g2-max');
@@ -103,36 +95,27 @@
     }
     var grip = el('div', 'g2-grip');
     box.appendChild(grip);
-    document.body.appendChild(box);
-    place(12, window.innerHeight - box.offsetHeight - 12);
+    var fw = document.getElementById('fwUnknown').parentNode;
+    fw.parentNode.insertBefore(box, fw.nextSibling);
 
-    track(bar, function () {
-      var l = box.offsetLeft, t = box.offsetTop;
-      return function (dx, dy) { if (!box.classList.contains('g2-max')) place(l + dx, t + dy); };
-    });
     track(grip, function () {
-      var w = box.offsetWidth, h = box.offsetHeight;
-      return function (dx, dy) {
-        box.style.width = Math.max(260, Math.min(window.innerWidth - box.offsetLeft, w + dx)) + 'px';
-        box.style.height = Math.max(200, Math.min(window.innerHeight - box.offsetTop, h + dy)) + 'px';
-      };
+      var h = box.offsetHeight;
+      return function (dx, dy) { box.style.height = Math.max(240, h + dy) + 'px'; };
     });
   }
-  window.addEventListener('resize', function () { if (box) place(box.offsetLeft, box.offsetTop); }, false);
-
-  var css = '#g2win{position:fixed;z-index:9999;width:380px;height:520px;height:min(520px,60vh);max-width:calc(100% - 24px);max-height:calc(100% - 24px);' +
-    'background:#120e22;border:1px solid #6a4bb0;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6)}' +
-    '#g2win .g2-bar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;padding:0 4px 0 12px;cursor:move;user-select:none;-webkit-user-select:none}' +
+  var css = '#g2win{position:relative;width:100%;max-width:520px;height:480px;margin:24px auto 0;' +
+    'background:#120e22;border:1px solid #6a4bb0;border-radius:12px;overflow:hidden;}' +
+    '#g2win .g2-bar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;padding:0 4px 0 12px;}' +
     '#g2win .g2-bar span{flex:1;text-align:left;font-size:14px;font-weight:bold;color:#c9a8ff;white-space:nowrap;overflow:hidden}' +
     '#g2win button{font:bold 17px Tahoma,Arial,sans-serif;color:#fff;background:transparent;border:0;border-radius:8px;width:40px;height:40px;padding:0;margin:0;cursor:pointer}' +
     '#g2win button:hover,#g2win button:focus{background:#3a2a63;outline:0}' +
     '#g2win .g2-body{position:absolute;top:44px;left:0;width:100%;height:calc(100% - 44px);border:0;background:#fff}' +
     '#g2win .g2-msg{background:#0b0b10;color:#fff;padding:24px 16px;font-size:17px}' +
     '#g2win .g2-msg button{width:auto;padding:0 20px;background:#6b3fd1}' +
-    '#g2win .g2-grip{position:absolute;right:0;bottom:0;width:26px;height:26px;cursor:nwse-resize;touch-action:none;' +
+    '#g2win .g2-grip{position:absolute;right:0;bottom:0;width:26px;height:26px;cursor:ns-resize;touch-action:none;' +
     'background:linear-gradient(135deg,transparent 50%,#6b3fd1 50%)}' +
-    '#g2win.g2-min{height:46px!important;width:290px!important}#g2win.g2-min .g2-body,#g2win.g2-min .g2-grip,#g2win.g2-max .g2-grip{display:none}' +
-    '#g2win.g2-max{top:0!important;left:0!important;width:100%!important;height:100%!important;max-width:none;max-height:none;border-radius:0}' +
+    '#g2win.g2-min{height:46px!important}#g2win.g2-min .g2-body,#g2win.g2-min .g2-grip,#g2win.g2-max .g2-grip{display:none}' +
+    '#g2win.g2-max{position:fixed;z-index:9999;top:0;left:0;margin:0;height:100%!important;max-width:none;border-radius:0}' +
     '#g2win.g2-moving .g2-body{pointer-events:none}';
 
   function start(link) {
